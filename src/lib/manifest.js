@@ -128,10 +128,14 @@ function describeCounts(counts) {
   return entries.map(([key, value]) => `${key}=${value}`).join(", ");
 }
 
-function getTargetStatuses(repoPath, manifest) {
+function getTargetStatuses(repoPath, manifest, sourceRoot = repoPath) {
   return manifest.files.map((file) => {
     const targetPath = path.resolve(repoPath, file.target);
-    const sourcePath = path.resolve(repoPath, file.source);
+    // Symlinks name another installation target, not a file in the npm root.
+    const producer = file.kind === "symlink"
+      ? manifest.files.find(entry => entry.target === file.source)
+      : null;
+    const sourcePath = path.resolve(sourceRoot, producer?.source || file.source);
     let targetStatus = "missing";
     let sourceStatus = "missing";
     let isSymlink = false;
@@ -251,8 +255,8 @@ function summarizeLocalization(sourceRoot, manifest, selectedLocaleValue) {
   };
 }
 
-function summarizeManifest(repoPath, manifest) {
-  const statuses = getTargetStatuses(repoPath, manifest);
+function summarizeManifest(repoPath, manifest, sourceRoot = repoPath) {
+  const statuses = getTargetStatuses(repoPath, manifest, sourceRoot);
 
   return {
     byKind: summarizeByField(manifest.files, "kind"),

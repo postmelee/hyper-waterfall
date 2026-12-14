@@ -40,6 +40,12 @@ Stage: {stage}
 
 - {context the next Stage must inherit. Write `None` if there is none.}
 
+## 恢复工作
+
+- 分支和已验证的提交或变更
+- 已完成阶段、验证依据和待办事项
+- 批准范围和状态、可执行事项和下次审批内容
+
 ## 审批请求
 
 - 如果批准 Stage {stage} 的产出物和验证结果，则进入下一 Stage。

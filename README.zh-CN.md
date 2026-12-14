@@ -80,7 +80,7 @@ Hyper-Waterfall 建议使用 **`1 Issue = 1 Task = 1 Branch = 1 Session`** 来�
 要在终端中检查应用判断，请显式传入 locale。需要时可以把 `zh-CN` 替换为 `en` 或 `ko`。
 
 ```sh
-npx hyper-waterfall@0.3.0 init --repo . --locale zh-CN --dry-run
+npx hyper-waterfall@0.4.0 init --repo . --locale zh-CN --dry-run
 ```
 
 在 macOS 上，如果经常运行 CLI，可以通过 Homebrew 安装。
@@ -95,6 +95,14 @@ hyper-waterfall init --repo . --locale zh-CN --dry-run
 导入后，AI 会按照 Hyper-Waterfall 方式推进工作。第一次使用时，你可以直接用自然语言告诉 AI，例如 `"请实现这个功能"`。
 
 > 任何人都可以把 Hyper-Waterfall 应用到 GitHub 仓库，并让 Codex、Claude Code 等多个 AI 编码 agent 在同一套纪律和共享上下文下工作。
+
+### [Gemini CLI](https://geminicli.com/docs/cli/gemini-md/)
+
+在项目的 `.gemini/settings.json` 中将 `AGENTS.md` 加入 `context.fileName`。保留原有条目，在新会话中用 `/memory show` 确认审批规则。
+
+```json
+{ "context": { "fileName": ["AGENTS.md", "GEMINI.md"] } }
+```
 
 ## 进一步了解 Hyper-Waterfall
 
@@ -264,8 +272,25 @@ Hyper-Waterfall 以 **task** 为单位工作。每个 task 在产出代码的同
 6. 按 Stage 实现
 7. 编写 Stage completion report -> [任务指示者批准]
 8. 重复下一 Stage
-9. 编写 final result report -> [任务指示者批准]
-10. 更新今日待办状态
+9. 提交最终报告与今日待办 → [发布批准]
+10. 创建 PR → [合并批准] → 合并并清理
+```
+
+```mermaid
+flowchart TD
+    A[任务需求] --> B[执行计划] --> C{批准}
+    C -->|批准| D[实施计划] --> E{批准}
+    E -->|批准| G
+    subgraph F["已批准的阶段"]
+        G[调查和实施] --> H{验证}
+        H -->|失败| I[分析原因并修复] --> G
+        H -->|成功| J[记录结果和证据]
+    end
+    J --> K{阶段批准}
+    K -->|下一阶段| G
+    K -->|全部完成| L[最终报告] --> M{发布批准}
+    M -->|批准| N[创建 PR] --> O{合并批准}
+    O -->|批准| P[合并并清理]
 ```
 
 > 每个 `[approval]` 点既是决策门，也是上下文提炼边界。在继续前审查方向错误并记录当前状态。
@@ -279,7 +304,7 @@ Hyper-Waterfall 以 **task** 为单位工作。每个 task 在产出代码的同
 | `task-register` | 新任务需要先创建 GitHub Issue 时 | 遵循 `task.yml` Issue Form 结构的 GitHub Issue、milestone/label 候选及选择理由 |
 | `task-start` | 开始处理已批准的 Issue 时 | `local/task{N}` branch、今日待办行、基于 `task_plan.md` 的执行计划书 |
 | `task-stage-report` | 一个 Stage 实现完成、进入下一阶段前 | 基于 `stage_report.md` 的阶段报告、阶段打包 commit、阶段验证结果 |
-| `task-final-report` | 所有 Stage 完成、发布 PR 之前 | 基于 `final_report.md` 的最终报告、今日待办完成处理、Open PR |
+| `task-final-report` | 所有 Stage 完成、发布 PR 之前 | 提交基于 `final_report.md` 的报告和待办 → 明确批准发布后创建 Open PR |
 | `pr-merge-cleanup` | PR 实际 merge 后立即使用 | close Issue、删除 `publish/task{N}` 远程 branch、清理本地 branch/worktree |
 | `external-pr-review` | 审查外部贡献者 PR 时 | 基于 `external_pr_*` 模板的 `mydocs/pr/` 审查文档、验证结果、建议（merge/要求修改/close） |
 | `todo` | 创建或更新今日待办板时 | 基于 `orders.md` 更新 `mydocs/orders/yyyymmdd.md` 表格 |
@@ -314,9 +339,8 @@ Hyper-Waterfall 以 **task** 为单位工作。每个 task 在产出代码的同
    └─ 任务指示者: 编写反馈文档 (mydocs/feedback/)，AI 反映。如果 scope 改变，更新计划书并重新批准
    └─ AI: 反映反馈并修正
 
-4. 最终报告 + Open PR -> `task-final-report`
-   └─ AI: 编写最终结果报告，并创建结构化验证依据的 Open PR
-   └─ 任务指示者: 验证 -> 批准或反馈
+4. `task-final-report`
+   └─ 最终报告和本地提交 → 等待明确的发布批准 → 推送并创建 PR
 
 5. PR review + merge + 清理 -> `pr-merge-cleanup`
    └─ 任务指示者: PR review -> 批准或反馈
@@ -433,13 +457,16 @@ your-repo/
 <details>
 <summary><strong>CLI 与发布渠道</strong></summary>
 
-`hyper-waterfall` CLI 通过 npm 分发，可使用固定 version 的 `npx` 命令执行 lifecycle 判断。`v0.3.0` release 状态和发布后验证结果在 [`docs/releases/v0.3.0.md`](docs/releases/v0.3.0.md) 中管理。
+`hyper-waterfall` CLI 通过 npm 分发，可使用固定 version 的 `npx` 命令执行 lifecycle 判断。`v0.4.0` 发布及验证流程在 [`docs/releases/v0.4.0.md`](docs/releases/v0.4.0.md) 中管理。
 
 ```bash
-npx hyper-waterfall@0.3.0 init --repo . --dry-run
-npx hyper-waterfall@0.3.0 update --repo . --from v0.2.0 --to v0.3.0 --dry-run
-npx hyper-waterfall@0.3.0 doctor --repo .
+npx hyper-waterfall@0.4.0 init --repo . --dry-run
+npx hyper-waterfall@0.4.0 update --repo . --from v0.3.0 --to v0.4.0 --dry-run
+npx hyper-waterfall@0.4.0 doctor --repo .
+npx hyper-waterfall@0.4.0 evaluate --list
 ```
+
+[审批规则检查](docs/agent-checks.md)介绍 E01–E10 观察记录评分、规则诊断和可选 Git pre-push 钩子。不会自动安装钩子。
 
 macOS 可以通过 Homebrew public tap 安装 CLI。
 
@@ -642,11 +669,11 @@ rhwp 把运营规则、文档结构、文件夹政策、命名规则、PR 处理
 
 **(1) Multi-agent 兼容**：`AGENTS.md` 是单一 source of truth，`CLAUDE.md` 只用一行 `@AGENTS.md` 引用。SKILL 通过 `.agents/skills`（Codex）和 `.claude/skills`（Claude Code）符号链接，让两个工具识别同一正文。新的 SKILL 识别工具也可以用同一模式扩展。
 
-**(2) 运营规则、SKILL、manual、template 分离**：`AGENTS.md` 只保留每轮系统 prompt 必须加载的政策、约束和索引。流程细节被分离到 [`mydocs/manual/`](templates/locales/zh-CN/mydocs/manual/) 下按主题拆分的 manual（文档结构、task 流程、Git、PR、lifecycle、release/update、冲突规则）、各 `mydocs/` 文件夹的 `README.md`、[`.github/`](templates/locales/zh-CN/.github/) 下的 GitHub Issue/PR 模板、[`mydocs/_templates/`](templates/locales/zh-CN/mydocs/_templates/) 下的文档输出格式、[`mydocs/skills/`](templates/locales/zh-CN/mydocs/skills/) 下的 7 个 SKILL。
+**(2) 运营规则、SKILL、manual、template 分离**：`AGENTS.md` 只保留共用的政策、约束和索引。流程细节被分离到 [`mydocs/manual/`](templates/locales/zh-CN/mydocs/manual/) 下按主题拆分的 manual（文档结构、task 流程、Git、PR、lifecycle、release/update、冲突规则）、各 `mydocs/` 文件夹的 `README.md`、[`.github/`](templates/locales/zh-CN/.github/) 下的 GitHub Issue/PR 模板、[`mydocs/_templates/`](templates/locales/zh-CN/mydocs/_templates/) 下的文档输出格式、[`mydocs/skills/`](templates/locales/zh-CN/mydocs/skills/) 下的 7 个 SKILL。
 
 效果：
 
-- **token 效率**：减少每轮系统 prompt 加载的内容。manual 和 SKILL 正文只在调用时进入上下文。
+- **token 效率**：减少共用指令中的内容。manual 和 SKILL 正文只在调用时进入上下文。
 - **context 效率**：模型只在需要时读取需要的流程。无关流程不会污染上下文。
 - **意图传递清晰**：GitHub 模板和中央模板固定重复产出物结构，分阶段 SKILL 明确流程中何时调用，AI 不需要靠推断重建流程或输出格式。
 - **模型间可移植性**：SKILL 是标准格式，容易移植到其他支持 SKILL 的工具。

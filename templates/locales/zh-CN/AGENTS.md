@@ -1,6 +1,6 @@
 # AGENTS.md
 
-本仓库中所有编码 Agent（包括 Codex、Claude Code 等）都必须遵守的运行规则。本文件会在每一轮作为系统提示加载，因此只保留必须始终存在的政策、约束和索引。详细流程放在 manual 和 SKILL 文件中。
+共用规则的查找范围和加载时间取决于工具设置。详细流程见手册与技能。
 
 ## 项目概览
 
@@ -10,10 +10,11 @@
 
 本项目使用 **Hyper-Waterfall** 方法论。请仔细阅读这些规则，因为它们可能与 Agent 的默认行为冲突，尤其是快速执行和自主编辑。详情见：[`agent_code_hyperfall_rule_conflict.md`](mydocs/manual/agent_code_hyperfall_rule_conflict.md)。
 
-- 修改源文件前，必须先请求任务请求者批准。
+- 修改源码前确认批准。范围内可自行调查、实施、修复和复测，无需重复申请。
 - 工作必须按 GitHub Issue 跟踪。
 - 新功能、bug 修复或结构变更绝不能跳过以下顺序：`Issue -> branch -> daily task board -> plan -> implementation -> verification -> final report -> PR`。
 - 当前 Stage 完成后，未获批准不得进入下一 Stage。
+- 目标、范围或验收标准变更时重新申请批准。最终报告和发布目标获明确批准前禁止推送和创建 PR。合并需另行批准。
 - 如果范围不清楚，或可能与现有工作冲突，先询问。
 - 不要回退用户或其他工作者做出的更改。
 - 只有在任务请求者批准后，或确认 PR 已 merge 后，才能关闭 Issue。

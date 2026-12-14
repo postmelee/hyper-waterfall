@@ -80,7 +80,7 @@ When using an AI coding tool, ask in the language you want to use. The AI report
 To check adoption from a terminal, pass the locale explicitly. Replace `en` with `ko` or `zh-CN` as needed.
 
 ```sh
-npx hyper-waterfall@0.3.0 init --repo . --locale en --dry-run
+npx hyper-waterfall@0.4.0 init --repo . --locale en --dry-run
 ```
 
 On macOS, install the CLI with Homebrew if you run it often.
@@ -95,6 +95,14 @@ The `npx` and Homebrew CLI commands print lifecycle judgment only. Actual file c
 After adoption, the AI proceeds according to the Hyper-Waterfall process. New users can simply ask the AI in natural language, such as `"Implement this."`
 
 > Hyper-Waterfall lets anyone apply the method to a GitHub repository and makes multiple AI coding agents, including Codex and Claude Code, work under the same discipline and shared context.
+
+### [Gemini CLI](https://geminicli.com/docs/cli/gemini-md/)
+
+Merge `AGENTS.md` into `context.fileName` in the project’s `.gemini/settings.json`. Keep existing entries and check the approval rules with `/memory show` in a new session.
+
+```json
+{ "context": { "fileName": ["AGENTS.md", "GEMINI.md"] } }
+```
 
 ## Learn More About Hyper-Waterfall
 
@@ -264,8 +272,25 @@ Every task follows this procedure **strictly**.
 6. Implement by Stage
 7. Write Stage completion report -> [task requester approval]
 8. Repeat next Stage
-9. Write final result report -> [task requester approval]
-10. Update today's todo status
+9. Commit final report and todo update → [publication approval]
+10. Open PR → [merge approval] → merge and clean up
+```
+
+```mermaid
+flowchart TD
+    A[Requirements] --> B[Task plan] --> C{Approval}
+    C -->|Approval| D[Implementation plan] --> E{Approval}
+    E -->|Approval| G
+    subgraph F["Inside an approved stage"]
+        G[Investigate and implement] --> H{Verify}
+        H -->|Fail| I[Diagnose and fix] --> G
+        H -->|Pass| J[Record results and evidence]
+    end
+    J --> K{Stage approval}
+    K -->|Next stage| G
+    K -->|All stages complete| L[Final report] --> M{Publication approval}
+    M -->|Approval| N[Open PR] --> O{Merge approval}
+    O -->|Approval| P[Merge and clean up]
 ```
 
 > Each `[approval]` point is both a decision gate and a context-distillation boundary. Direction errors are reviewed, and the current state is recorded before the work advances.
@@ -279,7 +304,7 @@ Detailed procedure follows the [task workflow manual](templates/locales/en/mydoc
 | `task-register` | When a new task needs a GitHub Issue first | A GitHub Issue following the `task.yml` Issue Form structure, milestone and label candidates, and selection rationale |
 | `task-start` | When starting work on an approved Issue | `local/task{N}` branch, today's todo row, task plan based on `task_plan.md` |
 | `task-stage-report` | After one Stage is implemented and before moving to the next Stage | Stage report based on `stage_report.md`, Stage bundle commit, Stage verification result |
-| `task-final-report` | After all Stages are complete and just before publishing the PR | Final report based on `final_report.md`, today's todo completion update, Open PR |
+| `task-final-report` | After all Stages are complete and just before publishing the PR | Commit report from `final_report.md` and todo update → Open PR after explicit publication approval |
 | `pr-merge-cleanup` | Immediately after a PR is actually merged | Issue close, `publish/task{N}` remote deletion, local branch/worktree cleanup |
 | `external-pr-review` | When reviewing an external contributor PR | `mydocs/pr/` review documents based on `external_pr_*` templates, verification result, recommendation (merge/request changes/close) |
 | `todo` | When creating or updating today's todo board | `mydocs/orders/yyyymmdd.md` table update based on `orders.md` |
@@ -318,10 +343,8 @@ Every Stage transition requires explicit approval from the task requester.
    └─ AI: apply feedback and revise
    └─ if scope changes: update the plan and receive re-approval
 
-4. Final report + Open PR -> `task-final-report`
-   └─ AI: synthesize the task into a final report
-   └─ AI: create an Open PR with structured verification evidence
-   └─ task requester: verify -> approve or give feedback
+4. `task-final-report`
+   └─ Final report and local commit → wait for explicit publication approval → push and open PR
 
 5. PR review + merge + cleanup -> `pr-merge-cleanup`
    └─ task requester: review PR -> approve or give feedback
@@ -438,13 +461,16 @@ When converting approved update candidates into a PR, follow [`docs/lifecycle/up
 <details>
 <summary><strong>CLI and Distribution Channels</strong></summary>
 
-The `hyper-waterfall` CLI is distributed through npm and can run lifecycle judgment through version-pinned `npx` commands. The `v0.3.0` release status and post-publish verification results are tracked in [`docs/releases/v0.3.0.md`](docs/releases/v0.3.0.md).
+The `hyper-waterfall` CLI is distributed through npm and can run lifecycle judgment through version-pinned `npx` commands. The `v0.4.0` release and verification procedures are tracked in [`docs/releases/v0.4.0.md`](docs/releases/v0.4.0.md).
 
 ```bash
-npx hyper-waterfall@0.3.0 init --repo . --dry-run
-npx hyper-waterfall@0.3.0 update --repo . --from v0.2.0 --to v0.3.0 --dry-run
-npx hyper-waterfall@0.3.0 doctor --repo .
+npx hyper-waterfall@0.4.0 init --repo . --dry-run
+npx hyper-waterfall@0.4.0 update --repo . --from v0.3.0 --to v0.4.0 --dry-run
+npx hyper-waterfall@0.4.0 doctor --repo .
+npx hyper-waterfall@0.4.0 evaluate --list
 ```
+
+[Agent checks](docs/agent-checks.md) covers E01–E10 observation scoring, rule diagnostics and the optional Git pre-push hook. No hook is installed automatically.
 
 On macOS, you can install the CLI through the public Homebrew tap.
 
@@ -654,11 +680,11 @@ rhwp inlined operating rules, document structure, folder policy, naming rules, a
 
 **(1) Multi-agent compatibility**: `AGENTS.md` is the single source of truth, while `CLAUDE.md` references it with one `@AGENTS.md` line. SKILLs are recognized by both tools through `.agents/skills` for Codex and `.claude/skills` for Claude Code, with both symlinks pointing to the same text. New SKILL-aware tools can extend the same pattern.
 
-**(2) Separation of operating rules, SKILLs, manuals, and templates**: `AGENTS.md` keeps only the policies, constraints, and index that must be loaded into every-turn system prompts. Procedural details are split into topic manuals under [`mydocs/manual/`](templates/locales/en/mydocs/manual/), each `mydocs/` folder's `README.md`, GitHub Issue/PR templates under [`.github/`](templates/locales/en/.github/), document output formats under [`mydocs/_templates/`](templates/locales/en/mydocs/_templates/), and seven SKILLs under [`mydocs/skills/`](templates/locales/en/mydocs/skills/).
+**(2) Separation of operating rules, SKILLs, manuals, and templates**: `AGENTS.md` keeps only the policies, constraints, and index shared across coding agents. Procedural details are split into topic manuals under [`mydocs/manual/`](templates/locales/en/mydocs/manual/), each `mydocs/` folder's `README.md`, GitHub Issue/PR templates under [`.github/`](templates/locales/en/.github/), document output formats under [`mydocs/_templates/`](templates/locales/en/mydocs/_templates/), and seven SKILLs under [`mydocs/skills/`](templates/locales/en/mydocs/skills/).
 
 Effects:
 
-- **Token efficiency**: reduces content loaded into every-turn system prompts. Manuals and SKILL text enter context only when needed.
+- **Token efficiency**: reduces content in shared project instructions. Manuals and SKILL text enter context only when needed.
 - **Context efficiency**: the model reads only the procedure needed at the current step. Unrelated procedures do not pollute judgment.
 - **Clearer intent transfer**: platform templates and central document templates fix repeated artifact structures, while staged SKILLs define when they are produced.
 - **Model portability**: SKILLs use a standard format and can be moved to other SKILL-aware tools.

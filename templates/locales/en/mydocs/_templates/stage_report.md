@@ -40,6 +40,12 @@ Result:
 
 - {context the next Stage must inherit. Write `None` if there is none.}
 
+## Resume context
+
+- Branch and verified revision or diff
+- Completed stage, evidence and open items
+- Approved scope, status, permitted work and next approval
+
 ## Approval Request
 
 - If you approve the Stage {stage} artifacts and verification results, proceed to the next stage.

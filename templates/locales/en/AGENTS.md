@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Operational rules for every coding agent working in this repository, including Codex and Claude Code. This file is loaded into the system prompt on every turn, so keep only the policies, constraints, and indexes that must always be present. Put detailed procedures in manuals and SKILL files.
+Shared agent rules. Discovery and loading depend on tool settings. See manuals and skills for procedures.
 
 ## Project Overview
 
@@ -10,10 +10,11 @@ Operational rules for every coding agent working in this repository, including C
 
 This project uses the **Hyper-Waterfall** methodology. Read these rules carefully because they can conflict with an agent's default behavior, especially fast execution and autonomous edits. Details: [`agent_code_hyperfall_rule_conflict.md`](mydocs/manual/agent_code_hyperfall_rule_conflict.md).
 
-- Request task requester approval before modifying source files.
+- Confirm approval before edits. Investigate, implement, fix and retest within scope without asking again.
 - Track work by GitHub Issue.
 - Never skip the order for new features, bug fixes, or structural changes: `Issue -> branch -> daily task board -> plan -> implementation -> verification -> final report -> PR`.
 - Do not move to the next stage without approval after completing the current stage.
+- Renew approval for scope, goal or acceptance changes. Wait for explicit final report and publication approval before push and PR creation. Merge needs separate approval.
 - If the scope is unclear or could conflict with existing work, ask first.
 - Do not revert changes made by the user or another worker.
 - Close an Issue only after task requester approval or after confirming the PR was merged.

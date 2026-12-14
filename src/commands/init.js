@@ -53,10 +53,11 @@ function run(args, io) {
     const manifestPath = parsed.values["--manifest"];
     const requestedLocale = parsed.values["--locale"];
     const loaded = loadManifest({ repoPath, manifestPath });
-    const summaryResult = summarizeManifest(loaded.repoPath, loaded.manifest);
+    const source = getManifestSourceRoot(loaded.manifestPath);
+    const summaryResult = summarizeManifest(loaded.repoPath, loaded.manifest, source);
     const candidates = classifyInitCandidates(summaryResult);
     const localization = summarizeLocalization(
-      getManifestSourceRoot(loaded.manifestPath),
+      source,
       loaded.manifest,
       requestedLocale
     );

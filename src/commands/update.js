@@ -189,7 +189,8 @@ function run(args, io) {
     const manifestPath = parsed.values["--manifest"];
     const requestedLocale = parsed.values["--locale"];
     const loaded = loadManifest({ repoPath, manifestPath });
-    const summaryResult = summarizeManifest(loaded.repoPath, loaded.manifest);
+    const source = getManifestSourceRoot(loaded.manifestPath);
+    const summaryResult = summarizeManifest(loaded.repoPath, loaded.manifest, source);
     const candidates = classifyUpdateCandidates(summaryResult);
     const versionState = readVersionState(
       loaded.repoPath,
@@ -198,7 +199,7 @@ function run(args, io) {
     const storedLocale = getStoredLocale(versionState);
     const effectiveLocale = getEffectiveLocale(storedLocale, requestedLocale);
     const localization = summarizeLocalization(
-      getManifestSourceRoot(loaded.manifestPath),
+      source,
       loaded.manifest,
       effectiveLocale
     );
@@ -207,7 +208,7 @@ function run(args, io) {
       || loaded.manifest.release.baselineTag
       || "unknown";
     const targetRelease = getTargetRelease(loaded.manifest, parsed.values["--to"]);
-    const migrationGuide = getMigrationGuide(loaded.repoPath, fromVersion, targetRelease);
+    const migrationGuide = getMigrationGuide(source, fromVersion, targetRelease);
     const deferredItems = candidates.deferredCandidates.length > 0
       ? formatPathItems(candidates.deferredCandidates)
       : [];

@@ -1,10 +1,10 @@
 {
   "schemaVersion": "0.1.0",
-  "frameworkVersion": "0.3.0",
+  "frameworkVersion": "0.4.0",
   "release": {
     "canonicalSource": "github-release",
-    "plannedTag": "v0.3.0",
-    "baselineTag": "v0.2.0",
+    "plannedTag": "v0.4.0",
+    "baselineTag": "v0.3.0",
     "status": "released"
   },
   "applicationMode": "adoption-only",
@@ -39,9 +39,9 @@
     "targetPath": ".hyper-waterfall/version.json",
     "format": {
       "schemaVersion": "0.1.0",
-      "frameworkVersion": "0.3.0",
+      "frameworkVersion": "0.4.0",
       "source": "github-release",
-      "releaseTag": "v0.3.0",
+      "releaseTag": "v0.4.0",
       "locale": "selected Hyper-Waterfall locale, for example en",
       "installedAt": "ISO-8601 timestamp",
       "updatedAt": "ISO-8601 timestamp"
@@ -90,7 +90,7 @@
       "checksum": {
         "algorithm": "sha256",
         "status": "ready",
-        "value": "b18d24c46b836c76d68940064ad382a05b48c26e1285740c08e24e4c96d79cb6"
+        "value": "518f93375610cbbfb81816bfdedd05293b81a9b2e386a14e0a0da57648991a88"
       }
     },
     {
@@ -107,7 +107,7 @@
       "checksum": {
         "algorithm": "sha256",
         "status": "ready",
-        "value": "0e10e5cabc3c9f5e3c3cc6442b922bec8694b4b156683aa478e2964829c0cc10"
+        "value": "7f80d6cc20ad1b9f799c59d07f52530df170ebbf9372df2c97bd679d3da9764f"
       }
     },
     {

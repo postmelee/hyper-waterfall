@@ -154,6 +154,31 @@ function readTextIfFile(filePath) {
   }
 }
 
+function buildRuleDiagnostics(diagnostics, root, label) {
+  function check(ok, item) {
+    addDiagnostic(diagnostics, ok ? "OK" : "WARN", "rules", label + ": " + item);
+  }
+  const read = file => readTextIfFile(path.join(root, file)) || "";
+  check(read("AGENTS.md").trim().length > 0, "AGENTS.md present");
+  check(/^@AGENTS\.md\s*$/m.test(read("CLAUDE.md")), "CLAUDE.md imports @AGENTS.md");
+
+  const skill = read("mydocs/skills/task-final-report/SKILL.md");
+  const positions = ["git commit", "<!-- hw:approval=publish -->", "git push", "gh pr create"]
+    .map(step => skill.indexOf(step));
+  check(positions.every((pos, i) => pos >= 0 && (!i || pos > positions[i - 1])),
+    "expected commit → approval marker → push → PR");
+
+  const settings = readTextIfFile(path.join(root, ".gemini/settings.json"));
+  if (settings !== null) {
+    try {
+      const names = JSON.parse(settings)?.context?.fileName;
+      check([].concat(names).includes("AGENTS.md"), "Gemini context.fileName includes AGENTS.md");
+    } catch {
+      check(false, "cannot parse Gemini settings as JSON");
+    }
+  }
+}
+
 function buildPlaceholderDiagnostics(diagnostics, repoPath) {
   const checks = [
     {
@@ -236,9 +261,10 @@ function run(args, io) {
     const repoPath = parsed.values["--repo"] || ".";
     const manifestPath = parsed.values["--manifest"];
     const loaded = loadManifest({ repoPath, manifestPath });
-    const summary = summarizeManifest(loaded.repoPath, loaded.manifest);
+    const source = getManifestSourceRoot(loaded.manifestPath);
+    const summary = summarizeManifest(loaded.repoPath, loaded.manifest, source);
     const localization = summarizeLocalization(
-      getManifestSourceRoot(loaded.manifestPath),
+      source,
       loaded.manifest
     );
     const versionState = readVersionState(
@@ -257,7 +283,12 @@ function run(args, io) {
     buildManifestPathDiagnostics(diagnostics, summary);
     buildLocalizationDiagnostics(diagnostics, localization);
     buildSymlinkDiagnostics(diagnostics, summary);
-    buildPlaceholderDiagnostics(diagnostics, loaded.repoPath);
+    buildPlaceholderDiagnostics(diagnostics, source);
+    buildRuleDiagnostics(diagnostics, loaded.repoPath, "target");
+    buildRuleDiagnostics(diagnostics, path.join(source, "templates"), "source");
+    for (const locale of loaded.manifest.localization?.supportedLocales || []) {
+      buildRuleDiagnostics(diagnostics, path.join(source, "templates/locales", locale), locale);
+    }
     addDiagnostic(
       diagnostics,
       "INFO",

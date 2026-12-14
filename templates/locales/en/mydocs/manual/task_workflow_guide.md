@@ -52,12 +52,12 @@ After lifecycle judgment is approved and actual file changes begin, apply this m
 3. Write the task plan before work, then request approval.
 4. Write the implementation plan (minimum 3 Stages, maximum 6 Stages), then request approval.
 5. Start Stage work.
-6. After each Stage, write the stage report and request approval.
+6. Verify and write the stage report with resume context.
 7. **Commit the stage report (`_stage{N}.md`) together with that Stage's source changes on the task branch.**
-8. After approval, proceed to the next Stage.
-9. After all Stages, write the final report and request approval.
+8. After committing, request approval and wait before advancing.
+9. Write the final report after all stages.
 10. **Commit the final report (`_report.md`) and daily task board (`orders/`) update on the task branch. Before creating the PR, confirm no uncommitted files remain with `git status`.**
-11. Push to `publish/task{issue_number}` and create an Open PR to `{BASE_BRANCH}`.
+11. Only after approval of the final report and publication target, Push to `publish/task{issue_number}` and create an Open PR to `{BASE_BRANCH}`.
 12. When approval is requested, the task requester may register feedback in `mydocs/feedback/`.
 13. If all tests pass and there is no feedback, continue.
 14. After PR merge, close the Issue and finalize the daily task board state.
@@ -105,7 +105,7 @@ The README "Core SKILL Details" table is the user-facing summary of each Skill, 
 
 Document structure policy review or manual neutrality judgment is not itself a separate Skill call display target. Display the core Skill only when that judgment leads to Issue registration, task start, stage completion, or another core Skill procedure.
 
-`task-final-report` is the procedure that writes the final report and publishes an Open PR with the PR body verification structure aligned to the template.
+`task-final-report` announces reporting and publication separately. Wait for approval before push and PR creation.
 
 Installation/update lifecycle judgment itself is not a Hyper-Waterfall procedure call display target. However, if it results in GitHub Issue registration or task start, follow the display rule for `task-register`, `task-start`, or the actual core Skill used.
 
