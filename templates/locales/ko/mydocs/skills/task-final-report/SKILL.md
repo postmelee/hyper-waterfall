@@ -3,7 +3,7 @@ name: task-final-report
 description: |
   하이퍼-워터폴 타스크의 최종 보고와 PR 게시 절차를 적용한다.
   최종 결과 보고서(`_report.md`) 작성, 오늘할일 완료 처리, 최종 커밋,
-  publish/task{N} 원격 push, {BASE_BRANCH} 대상 Open PR 생성을 수행한다.
+  명시적 게시 승인 후에만 publish/task{N} 원격 push와 {BASE_BRANCH} 대상 Open PR 생성을 수행한다.
   모든 단계 완료 후 PR 직전에만 호출.
 ---
 
@@ -48,11 +48,13 @@ description: |
    # 또는
    git commit -m "Task #{N}: 최종 보고서 작성과 오늘할일 완료 처리"
    ```
-6. 원격 게시 브랜치 push
+6. **게시 승인 대기** <!-- hw:approval=publish -->
+   최종 보고서와 검증 결과, 커밋 SHA, 게시 브랜치와 PR 대상을 제시한다. 같은 스레드에서 해당 범위의 게시를 명시적으로 승인받기 전에는 여기서 멈춘다. 보고 요청만으로 게시할 수 없다. 변경 시 재검증하고 재승인받는다.
+7. 원격 게시 브랜치 push
    ```bash
    git push origin local/task{N}:publish/task{N}
    ```
-7. {BASE_BRANCH} 대상 Open PR 생성
+8. {BASE_BRANCH} 대상 Open PR 생성
    ```bash
    HEAD_SHA=$(git rev-parse HEAD)
    PR_BODY=/tmp/task{N}-pr-body.md
@@ -75,7 +77,7 @@ description: |
    - 긴 로그는 PR 본문에 붙이지 말고 최종 보고서나 단계 보고서 링크로 넘긴다.
    - 시각적 변경사항이 있을 때만 `스크린샷` Before/After 표를 유지
    - `관련 이슈`에는 대상 타스크가 아니라 선행, 후속, Epic, upstream, 참고 PR/issue만 작성
-8. 작업지시자에게 PR URL 전달과 리뷰·merge 승인 요청
+9. 작업지시자에게 PR URL 전달과 리뷰·merge 승인 요청
 
 ## 검증
 

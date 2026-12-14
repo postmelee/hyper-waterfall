@@ -33,6 +33,7 @@ description: |
      - Residual risks
      - Impact on next Stage
      - Approval request for next stage or PR stage
+   - Record verified changes and open items. On resume check branch, diff and current thread approval.
 3. Check changes.
    ```bash
    git status --short

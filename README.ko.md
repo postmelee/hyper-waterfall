@@ -96,6 +96,14 @@ hyper-waterfall init --repo . --locale ko --dry-run
 
 > 누구나 GitHub 저장소에 Hyper-Waterfall을 적용하고, Codex·Claude Code 등 여러 AI 코딩 에이전트가 같은 규율과 공유 맥락 위에서 작업하게 만듭니다.
 
+### [Gemini CLI](https://geminicli.com/docs/cli/gemini-md/)
+
+프로젝트의 `.gemini/settings.json`에서 `context.fileName` 목록에 `AGENTS.md`를 추가합니다. 기존 항목을 유지하고 새 세션에서 `/memory show`로 승인 규칙을 확인합니다.
+
+```json
+{ "context": { "fileName": ["AGENTS.md", "GEMINI.md"] } }
+```
+
 ## Hyper-Waterfall 자세히 알아보기
 
 [왜 Hyper-Waterfall인가](#왜-hyper-waterfall인가) ·
@@ -262,8 +270,25 @@ Hyper-Waterfall은 **타스크** 단위로 작업합니다. 각 task는 코드�
 6. 단계별 구현
 7. 단계별 완료보고서 → [작업지시자 승인]
 8. (다음 단계 반복)
-9. 최종 결과보고서 → [작업지시자 승인]
-10. 오늘할일 상태 갱신
+9. 최종 보고서·오늘할일 커밋 → [게시 승인]
+10. PR 게시 → [병합 승인] → 병합 및 정리
+```
+
+```mermaid
+flowchart TD
+    A[작업지시자 요구사항] --> B[수행계획] --> C{승인}
+    C -->|승인| D[구현계획] --> E{승인}
+    E -->|승인| G
+    subgraph F["승인된 Stage 내부"]
+        G[조사 및 구현] --> H{검증}
+        H -->|실패| I[원인 분석 및 수정] --> G
+        H -->|성공| J[근거 및 결과 기록]
+    end
+    J --> K{단계 승인}
+    K -->|다음 Stage| G
+    K -->|전체 완료| L[최종 결과보고서] --> M{게시 승인}
+    M -->|승인| N[PR 게시] --> O{병합 승인}
+    O -->|승인| P[병합 및 정리]
 ```
 
 > 각 `[승인]` 지점은 결정 게이트이자 작업 맥락 증류 경계입니다. 다음 단계로 넘어가기 전에 방향 오류를 검토하고 현재 상태를 기록합니다.
@@ -277,7 +302,7 @@ Hyper-Waterfall은 **타스크** 단위로 작업합니다. 각 task는 코드�
 | `task-register` | 신규 작업이라 GitHub Issue를 먼저 만들어야 할 때 | `task.yml` Issue Form 구조를 따르는 GitHub Issue, milestone·label 후보와 선택 이유 |
 | `task-start` | 승인된 이슈 작업을 시작할 때 | `local/task{N}` 브랜치, 오늘할일 행, `task_plan.md` 기반 수행계획서 |
 | `task-stage-report` | 한 Stage 구현이 끝나고 다음 단계로 넘어가기 직전 | `stage_report.md` 기반 단계 보고서, 단계 묶음 커밋, 단계 검증 결과 |
-| `task-final-report` | 모든 Stage가 끝나고 PR을 게시하기 직전 | `final_report.md` 기반 최종 보고서, 오늘할일 완료 처리, Open PR |
+| `task-final-report` | 모든 Stage가 끝나고 PR을 게시하기 직전 | `final_report.md` 기반 보고와 오늘할일 커밋 → 명시적 게시 승인 후 Open PR |
 | `pr-merge-cleanup` | PR이 실제로 merge된 직후 | 이슈 close, `publish/task{N}` 원격 삭제, 로컬 브랜치/worktree 정리 |
 | `external-pr-review` | 외부 기여자 PR을 검토할 때 | `external_pr_*` 템플릿 기반 `mydocs/pr/` 검토 문서, 검증 결과, 권고(merge/수정/닫기) |
 | `todo` | 오늘할일 보드를 새로 만들거나 갱신할 때 | `orders.md` 기반 `mydocs/orders/yyyymmdd.md` 표 형식 갱신 |
@@ -311,9 +336,8 @@ Hyper-Waterfall은 **타스크** 단위로 작업합니다. 각 task는 코드�
    └─ 작업지시자: 피드백 문서 작성 (mydocs/feedback/), AI가 반영. scope가 바뀌면 계획서를 갱신해 재승인
    └─ AI: 피드백 반영, 수정
 
-4. 최종 보고 + Open PR → `task-final-report`
-   └─ AI: 최종 결과 보고서 작성, 검증 결과·근거를 구조화한 Open PR 생성
-   └─ 작업지시자: 검증 → 승인 또는 피드백
+4. `task-final-report`
+   └─ 최종 보고·로컬 커밋 → 작업지시자 게시 승인 대기 → push와 Open PR 생성
 
 5. PR 리뷰 + merge + 정리 → `pr-merge-cleanup`
    └─ 작업지시자: PR 검토 → 승인 또는 피드백
@@ -635,11 +659,11 @@ rhwp는 `CLAUDE.md` 한 파일에 운영 규칙·문서 구조·폴더 정책·�
 
 **(1) Multi-agent 호환**: `AGENTS.md`를 단일 진실 원천으로 두고 `CLAUDE.md`는 `@AGENTS.md` 한 줄로 참조합니다. SKILL은 `.agents/skills`(Codex) + `.claude/skills`(Claude Code) 심볼릭 링크로 같은 본문이 양쪽 도구에서 인식됩니다. 새로 추가되는 SKILL 인식 도구도 같은 패턴으로 확장됩니다.
 
-**(2) 운영 규칙·SKILL·매뉴얼·템플릿 분리**: `AGENTS.md`에는 매 턴 시스템 프롬프트로 적재될 정책·제약·인덱스만 두고, 절차 상세는 [`mydocs/manual/`](templates/mydocs/manual/)의 주제별 매뉴얼(문서 구조, 타스크 진행, Git, PR, lifecycle, release/update, 충돌 규칙), 각 `mydocs/` 폴더의 `README.md`, [`.github/`](templates/.github/)의 GitHub Issue/PR 템플릿, [`mydocs/_templates/`](templates/mydocs/_templates/)의 문서 출력 형식, [`mydocs/skills/`](templates/mydocs/skills/)의 7개 SKILL로 분리했습니다.
+**(2) 운영 규칙·SKILL·매뉴얼·템플릿 분리**: `AGENTS.md`에는 공통으로 적용할 정책·제약·인덱스만 두고, 절차 상세는 [`mydocs/manual/`](templates/mydocs/manual/)의 주제별 매뉴얼(문서 구조, 타스크 진행, Git, PR, lifecycle, release/update, 충돌 규칙), 각 `mydocs/` 폴더의 `README.md`, [`.github/`](templates/.github/)의 GitHub Issue/PR 템플릿, [`mydocs/_templates/`](templates/mydocs/_templates/)의 문서 출력 형식, [`mydocs/skills/`](templates/mydocs/skills/)의 7개 SKILL로 분리했습니다.
 
 효과:
 
-- **토큰 효율**: 매 턴 시스템 프롬프트로 적재되는 분량을 축소. 매뉴얼·SKILL 본문은 호출 시점에만 컨텍스트로 들어옵니다.
+- **토큰 효율**: 상시 참조하는 분량을 축소. 매뉴얼·SKILL 본문은 호출 시점에만 컨텍스트로 들어옵니다.
 - **컨텍스트 효율**: 모델은 필요한 시점에 필요한 절차만 읽습니다. 무관한 절차로 컨텍스트가 오염되지 않습니다.
 - **의도 전달 명확성**: GitHub 템플릿과 중앙 템플릿이 반복 산출물의 구조를 고정하고, 단계별 SKILL이 절차의 어느 시점에 호출되는지 명시해 AI가 추론으로 절차나 출력 형식을 재구성하지 않습니다.
 - **모델 간 이식성**: SKILL은 표준 형식이라 다른 SKILL 인식 도구로 옮기기 쉽습니다.

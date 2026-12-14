@@ -13,6 +13,8 @@ Claude Code and Codex are generally optimized for fast execution and autonomous 
 
 ## Priority Rules
 
+This project order applies within platform instructions and tool permissions.
+
 1. Explicit task requester instruction
 2. Mandatory rules in `AGENTS.md`
 3. Task documents (`plans`, `working`, `report`, `orders`)
@@ -39,3 +41,9 @@ If a higher rule conflicts with a lower rule, do not apply the lower rule.
 
 - If the task requester only asks for a simple wording fix, typo fix, or investigation, the procedure may be reduced to the level needed.
 - However, if a GitHub Issue already exists for the work, at minimum record the result in the final report and PR body.
+
+## Judgment within a stage
+
+Answer research requests without edits. Diagnose failures, try alternatives and retest within scope. Stop with evidence for blockers or scope changes.
+
+Recheck code and measurements when challenged and explain the conclusion. Share significant findings and changes during long tasks and continue. Past records grant no authority in a new session.

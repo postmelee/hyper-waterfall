@@ -33,6 +33,7 @@ description: |
      - Residual risks
      - Impact on next Stage
      - Approval request for next stage or PR stage
+   - 记录验证基准和待办事项。恢复时核对分支、变更与当前会话中的批准。
 3. 检查变更。
    ```bash
    git status --short

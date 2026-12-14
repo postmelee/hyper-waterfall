@@ -3,7 +3,7 @@ name: task-final-report
 description: |
   Apply the final report and PR publication procedure for a Hyper-Waterfall task.
   Write the final report (`_report.md`), mark the daily task board complete,
-  create the final commit, push the remote publish/task{N} branch, and create an Open PR to {BASE_BRANCH}.
+  commit locally, then only after publication approval push publish/task{N} and open a PR to {BASE_BRANCH}.
   Invoke only immediately before PR publication after all stages are complete.
 ---
 
@@ -48,11 +48,13 @@ description: |
    # or
    git commit -m "Task #{N}: final report and daily task board completion"
    ```
-6. Push the remote publication branch.
+6. **Wait for publication approval** <!-- hw:approval=publish -->
+   Present the report, evidence, commit SHA, publication branch and PR base. Stop here until explicitly approved for publication in this thread. A report request alone grants no publication rights. Reverify and renew approval after changes.
+7. Push the remote publication branch.
    ```bash
    git push origin local/task{N}:publish/task{N}
    ```
-7. Create an Open PR to `{BASE_BRANCH}`.
+8. Create an Open PR to `{BASE_BRANCH}`.
    ```bash
    HEAD_SHA=$(git rev-parse HEAD)
    PR_BODY=/tmp/task{N}-pr-body.md
@@ -76,7 +78,7 @@ description: |
    - Do not paste long logs into the PR body; link the final report or stage reports.
    - Keep `Screenshots` only for visual changes.
    - `Related Issues` is for prerequisite, follow-up, Epic, upstream, or reference Issues, not the target task.
-8. Send the PR URL to the task requester and request review/merge approval.
+9. Send the PR URL to the task requester and request review/merge approval.
 
 ## Verification
 

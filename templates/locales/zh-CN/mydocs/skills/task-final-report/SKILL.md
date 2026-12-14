@@ -3,7 +3,7 @@ name: task-final-report
 description: |
   应用 Hyper-Waterfall task 的 final report 和 PR publication 流程。
   编写 final report（`_report.md`），将 daily task board 标记为完成，
-  创建 final commit，push 远程 publish/task{N} branch，并创建面向 {BASE_BRANCH} 的 Open PR。
+  本地提交后，仅在明确获批发布后推送 publish/task{N} 并向 {BASE_BRANCH} 创建 Open PR。
   只在所有 Stage 完成后、PR publication 之前立即调用。
 ---
 
@@ -48,11 +48,13 @@ description: |
    # or
    git commit -m "Task #{N}: final report and daily task board completion"
    ```
-6. Push 远程 publication branch。
+6. **等待发布批准** <!-- hw:approval=publish -->
+   列出最终报告、证据、提交 SHA、发布分支和 PR 目标。当前会话中明确批准发布之前在此停止。仅要求编写报告不授权发布。如有变更，重新验证并获批。
+7. Push 远程 publication branch。
    ```bash
    git push origin local/task{N}:publish/task{N}
    ```
-7. 创建面向 `{BASE_BRANCH}` 的 Open PR。
+8. 创建面向 `{BASE_BRANCH}` 的 Open PR。
    ```bash
    HEAD_SHA=$(git rev-parse HEAD)
    PR_BODY=/tmp/task{N}-pr-body.md
@@ -76,7 +78,7 @@ description: |
    - 不要把长日志粘贴到 PR body；链接 final report 或 stage reports。
    - `Screenshots` 只为视觉变更保留。
    - `Related Issues` 用于 prerequisite、follow-up、Epic、upstream 或 reference Issues，不是 target task。
-8. 将 PR URL 发给任务请求者，并请求 review/merge approval。
+9. 将 PR URL 发给任务请求者，并请求 review/merge approval。
 
 ## Verification
 

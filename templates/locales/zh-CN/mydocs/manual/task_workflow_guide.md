@@ -52,12 +52,12 @@ Lifecycle 判断获批且实际文件变更开始后，应用本 manual 的普�
 3. 工作前编写任务计划书，然后请求批准。
 4. 编写实施计划书（最少 3 个 Stage，最多 6 个 Stage），然后请求批准。
 5. 开始 Stage 工作。
-6. 每个 Stage 结束后，编写 stage report 并请求批准。
+6. 验证后编写阶段报告和恢复信息。
 7. **在 task branch 上，将 stage report（`_stage{N}.md`）与该 Stage 的 source changes 一起 commit。**
-8. 获批后，进入下一 Stage。
-9. 所有 Stage 结束后，编写最终报告并请求批准。
+8. 提交后请求批准，获批后再继续。
+9. 所有阶段完成后编写最终报告。
 10. **在 task branch 上 commit 最终报告（`_report.md`）和 daily task board（`orders/`）更新。创建 PR 前，用 `git status` 确认没有未提交文件。**
-11. Push 到 `publish/task{issue_number}`，并创建面向 `{BASE_BRANCH}` 的 Open PR。
+11. 仅在最终报告和发布目标获明确批准后，Push 到 `publish/task{issue_number}`，并创建面向 `{BASE_BRANCH}` 的 Open PR。
 12. 请求批准时，任务请求者可在 `mydocs/feedback/` 注册反馈。
 13. 如果所有测试通过且没有反馈，继续。
 14. PR merge 后，关闭 Issue 并最终确定 daily task board 状态。
@@ -105,7 +105,7 @@ README 的 "Core SKILL Details" 表是面向用户的各 Skill 摘要，而本�
 
 文档结构政策 review 或 manual neutrality 判断本身不是单独的 Skill call display 目标。只有当该判断导致 Issue registration、task start、stage completion 或其他 core Skill 流程时，才显示 core Skill。
 
-`task-final-report` 是编写最终报告并发布 Open PR 的流程，PR body 的验证结构与模板对齐。
+`task-final-report` 应分别说明报告和发布步骤。等待发布批准后再推送和创建 PR。
 
 Installation/update lifecycle 判断本身不是 Hyper-Waterfall procedure call display 目标。但是，如果它导致 GitHub Issue registration 或 task start，则遵循 `task-register`、`task-start` 或实际使用的 core Skill 的显示规则。
 
