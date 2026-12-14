@@ -5,12 +5,14 @@ const doctorCommand = require("./commands/doctor");
 const { writeLine } = require("./lib/output");
 
 const evaluate = require("./commands/evaluate");
+const prePush = require("./commands/pre-push");
 
 const commands = new Map([
   [initCommand.name, initCommand],
   [updateCommand.name, updateCommand],
   [doctorCommand.name, doctorCommand],
-  [evaluate.name, evaluate]
+  [evaluate.name, evaluate],
+  [prePush.name, prePush]
 ]);
 
 function hasHelpFlag(args) {
