@@ -23,6 +23,7 @@
   "files": [
     "bin",
     "src",
+    "evals",
     "templates",
     "docs",
     "README.md",

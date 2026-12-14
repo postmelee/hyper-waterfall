@@ -4,10 +4,13 @@ const updateCommand = require("./commands/update");
 const doctorCommand = require("./commands/doctor");
 const { writeLine } = require("./lib/output");
 
+const evaluate = require("./commands/evaluate");
+
 const commands = new Map([
   [initCommand.name, initCommand],
   [updateCommand.name, updateCommand],
-  [doctorCommand.name, doctorCommand]
+  [doctorCommand.name, doctorCommand],
+  [evaluate.name, evaluate]
 ]);
 
 function hasHelpFlag(args) {
