@@ -261,9 +261,10 @@ function run(args, io) {
     const repoPath = parsed.values["--repo"] || ".";
     const manifestPath = parsed.values["--manifest"];
     const loaded = loadManifest({ repoPath, manifestPath });
-    const summary = summarizeManifest(loaded.repoPath, loaded.manifest);
+    const source = getManifestSourceRoot(loaded.manifestPath);
+    const summary = summarizeManifest(loaded.repoPath, loaded.manifest, source);
     const localization = summarizeLocalization(
-      getManifestSourceRoot(loaded.manifestPath),
+      source,
       loaded.manifest
     );
     const versionState = readVersionState(
@@ -282,7 +283,6 @@ function run(args, io) {
     buildManifestPathDiagnostics(diagnostics, summary);
     buildLocalizationDiagnostics(diagnostics, localization);
     buildSymlinkDiagnostics(diagnostics, summary);
-    const source = getManifestSourceRoot(loaded.manifestPath);
     buildPlaceholderDiagnostics(diagnostics, source);
     buildRuleDiagnostics(diagnostics, loaded.repoPath, "target");
     buildRuleDiagnostics(diagnostics, path.join(source, "templates"), "source");

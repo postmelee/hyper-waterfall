@@ -37,8 +37,13 @@ test("version prints package version", () => {
 test("package and manifest release metadata are aligned", () => {
   assert.equal(packageJson.version, manifest.frameworkVersion);
   assert.equal(manifest.release.plannedTag, `v${packageJson.version}`);
-  assert.equal(manifest.release.baselineTag, "v0.2.0");
+  assert.equal(manifest.release.baselineTag, "v0.3.0");
   assert.equal(manifest.release.status, "released");
+  for (const file of manifest.files.filter(item => item.kind === "file")) {
+    const bytes = fs.readFileSync(path.join(root, file.source));
+    assert.equal(require("node:crypto").createHash("sha256").update(bytes).digest("hex"),
+      file.checksum.value, file.source);
+  }
   assert.equal(manifest.versionState.format.frameworkVersion, packageJson.version);
   assert.equal(manifest.versionState.format.releaseTag, `v${packageJson.version}`);
   assert(packageJson.files.includes("README.ko.md"));
@@ -150,9 +155,9 @@ test("update prints lifecycle checkpoint fields", () => {
     "--manifest",
     "templates/manifest.json",
     "--from",
-    "v0.2.0",
-    "--to",
     "v0.3.0",
+    "--to",
+    "v0.4.0",
     "--dry-run"
   ]);
 
@@ -179,8 +184,8 @@ test("update preserves stored locale and reports switch requests", () => {
   fs.writeFileSync(
     path.join(stateDir, "version.json"),
     JSON.stringify({
-      frameworkVersion: "0.2.0",
-      releaseTag: "v0.2.0",
+      frameworkVersion: "0.3.0",
+      releaseTag: "v0.3.0",
       locale: "ko",
       installedAt: "2026-05-27T00:00:00.000Z",
       updatedAt: "2026-05-27T00:00:00.000Z"
@@ -192,9 +197,9 @@ test("update preserves stored locale and reports switch requests", () => {
     "--repo",
     tempRepo,
     "--from",
-    "v0.2.0",
-    "--to",
     "v0.3.0",
+    "--to",
+    "v0.4.0",
     "--dry-run"
   ]);
 
@@ -209,9 +214,9 @@ test("update preserves stored locale and reports switch requests", () => {
     "--repo",
     tempRepo,
     "--from",
-    "v0.2.0",
-    "--to",
     "v0.3.0",
+    "--to",
+    "v0.4.0",
     "--locale",
     "zh-CN",
     "--dry-run"

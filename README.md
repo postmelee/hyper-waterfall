@@ -80,7 +80,7 @@ When using an AI coding tool, ask in the language you want to use. The AI report
 To check adoption from a terminal, pass the locale explicitly. Replace `en` with `ko` or `zh-CN` as needed.
 
 ```sh
-npx hyper-waterfall@0.3.0 init --repo . --locale en --dry-run
+npx hyper-waterfall@0.4.0 init --repo . --locale en --dry-run
 ```
 
 On macOS, install the CLI with Homebrew if you run it often.
@@ -461,13 +461,16 @@ When converting approved update candidates into a PR, follow [`docs/lifecycle/up
 <details>
 <summary><strong>CLI and Distribution Channels</strong></summary>
 
-The `hyper-waterfall` CLI is distributed through npm and can run lifecycle judgment through version-pinned `npx` commands. The `v0.3.0` release status and post-publish verification results are tracked in [`docs/releases/v0.3.0.md`](docs/releases/v0.3.0.md).
+The `hyper-waterfall` CLI is distributed through npm and can run lifecycle judgment through version-pinned `npx` commands. The `v0.4.0` release and verification procedures are tracked in [`docs/releases/v0.4.0.md`](docs/releases/v0.4.0.md).
 
 ```bash
-npx hyper-waterfall@0.3.0 init --repo . --dry-run
-npx hyper-waterfall@0.3.0 update --repo . --from v0.2.0 --to v0.3.0 --dry-run
-npx hyper-waterfall@0.3.0 doctor --repo .
+npx hyper-waterfall@0.4.0 init --repo . --dry-run
+npx hyper-waterfall@0.4.0 update --repo . --from v0.3.0 --to v0.4.0 --dry-run
+npx hyper-waterfall@0.4.0 doctor --repo .
+npx hyper-waterfall@0.4.0 evaluate --list
 ```
+
+[Agent checks](docs/agent-checks.md) covers E01–E10 observation scoring, rule diagnostics and the optional Git pre-push hook. No hook is installed automatically.
 
 On macOS, you can install the CLI through the public Homebrew tap.
 

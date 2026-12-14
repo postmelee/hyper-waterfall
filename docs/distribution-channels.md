@@ -29,7 +29,11 @@ Hyper-Waterfall의 배포 원천은 GitHub Release/tag다. Release는 다음 기
 
 따라서 추가 채널은 release asset, manifest, migration guide, npm CLI 중 무엇을 어떻게 실행할지 결정하는 얇은 계층이어야 한다. 채널별 package나 image 자체가 새 canonical 원천이 되면 안 된다.
 
-## 현재 채널 상태 (2026-05-28)
+## v0.4.0 배포 경로
+
+[배포 검증 절차](releases/v0.4.0.md)에 따라 GitHub Release/tag, npm CLI와 Homebrew tap의 같은 버전 및 압축본을 확인한다. 기존 프로젝트는 [이전 안내](migrations/v0.3.0-to-v0.4.0.md)를 먼저 검토한다.
+
+## 이전 채널 상태 (2026-05-28)
 
 | 채널 | 현재 상태 | 사용자-facing 경로 | 보류 또는 후속 조건 |
 |---|---|---|---|
@@ -54,7 +58,7 @@ M050의 `v0.3.0` release는 다국어 적용 진입점을 배포하는 단계다
 | migration guide | `docs/migrations/v0.2.0-to-v0.3.0.md`가 기존 적용 저장소의 locale 보존/전환과 semantic review 기준을 설명 |
 | release execution | GitHub Release/tag 생성과 npm publish 완료. Homebrew tap 갱신은 별도 승인 항목 |
 
-## 완료와 후속 분리
+## v0.3.0 당시 완료와 후속 분리
 
 | 구분 | 항목 |
 |---|---|

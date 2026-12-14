@@ -52,3 +52,16 @@ test("doctor checks locale rules, imports and publication order without editing"
   assert.match(result.stdout, /\[OK\] rules: target: Gemini/);
   assert.equal(fs.readFileSync(file, "utf8"), early);
 });
+
+test("external targets read sources and migration guide from the release", t => {
+  const dir = temp(t);
+  const manifest = require("../templates/manifest.json");
+  const doctor = cli("doctor", "--repo", dir);
+  assert.equal(doctor.status, 0);
+  assert.match(doctor.stdout, new RegExp("sourceStatus: exists=" + manifest.files.length));
+  assert.match(doctor.stdout, new RegExp("targetStatus: missing=" + manifest.files.length));
+  const update = cli("update", "--repo", dir, "--dry-run");
+  assert.equal(update.status, 0);
+  assert.match(update.stdout, /migration guide:[^]*?exists: yes/);
+  assert.deepEqual(fs.readdirSync(dir), []);
+});

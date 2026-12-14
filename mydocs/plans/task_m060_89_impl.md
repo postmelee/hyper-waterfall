@@ -32,6 +32,8 @@ package.json, manifest, docs/migrations, docs/releases와 안내를 정렬한다
 
 커밋은 `Task #89 Stage 4: 배포 준비`.
 
+설치본 점검 중 발견한 경로 오류에 대해 작업지시자가 수정과 재검증을 승인했다. manifest 원본과 적용 대상의 경로를 분리하고 외부 저장소 회귀 검사를 추가한다.
+
 ## 검증 및 수용 기준
 각 단계의 검사와 git diff --check 통과, 승인 없는 게시 차단 및 범위 내 재시도 허용, 세 언어 일치, 설치 가능한 0.4.0이 필요하다.
 

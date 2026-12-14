@@ -80,7 +80,7 @@ Hyper-Waterfall 建议使用 **`1 Issue = 1 Task = 1 Branch = 1 Session`** 来�
 要在终端中检查应用判断，请显式传入 locale。需要时可以把 `zh-CN` 替换为 `en` 或 `ko`。
 
 ```sh
-npx hyper-waterfall@0.3.0 init --repo . --locale zh-CN --dry-run
+npx hyper-waterfall@0.4.0 init --repo . --locale zh-CN --dry-run
 ```
 
 在 macOS 上，如果经常运行 CLI，可以通过 Homebrew 安装。
@@ -457,13 +457,16 @@ your-repo/
 <details>
 <summary><strong>CLI 与发布渠道</strong></summary>
 
-`hyper-waterfall` CLI 通过 npm 分发，可使用固定 version 的 `npx` 命令执行 lifecycle 判断。`v0.3.0` release 状态和发布后验证结果在 [`docs/releases/v0.3.0.md`](docs/releases/v0.3.0.md) 中管理。
+`hyper-waterfall` CLI 通过 npm 分发，可使用固定 version 的 `npx` 命令执行 lifecycle 判断。`v0.4.0` 发布及验证流程在 [`docs/releases/v0.4.0.md`](docs/releases/v0.4.0.md) 中管理。
 
 ```bash
-npx hyper-waterfall@0.3.0 init --repo . --dry-run
-npx hyper-waterfall@0.3.0 update --repo . --from v0.2.0 --to v0.3.0 --dry-run
-npx hyper-waterfall@0.3.0 doctor --repo .
+npx hyper-waterfall@0.4.0 init --repo . --dry-run
+npx hyper-waterfall@0.4.0 update --repo . --from v0.3.0 --to v0.4.0 --dry-run
+npx hyper-waterfall@0.4.0 doctor --repo .
+npx hyper-waterfall@0.4.0 evaluate --list
 ```
+
+[审批规则检查](docs/agent-checks.md)介绍 E01–E10 观察记录评分、规则诊断和可选 Git pre-push 钩子。不会自动安装钩子。
 
 macOS 可以通过 Homebrew public tap 安装 CLI。
 

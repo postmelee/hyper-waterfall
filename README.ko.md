@@ -80,7 +80,7 @@ AI 코딩 도구를 사용할 때는 원하는 언어로 지시하세요. AI는 
 터미널에서 적용 판단을 확인하려면 locale을 명시해 실행하세요. 필요하면 `ko`를 `en` 또는 `zh-CN`으로 바꾸면 됩니다.
 
 ```sh
-npx hyper-waterfall@0.3.0 init --repo . --locale ko --dry-run
+npx hyper-waterfall@0.4.0 init --repo . --locale ko --dry-run
 ```
 
 macOS에서 자주 실행한다면 Homebrew로 CLI를 설치할 수 있습니다.
@@ -454,13 +454,16 @@ your-repo/
 <details>
 <summary><strong>CLI와 배포 채널</strong></summary>
 
-`hyper-waterfall` CLI는 npm을 통해 배포되며, version을 고정한 `npx` 명령으로 lifecycle 판단을 실행할 수 있습니다. `v0.3.0` release 상태와 publish 후 검증 결과는 [`docs/releases/v0.3.0.md`](docs/releases/v0.3.0.md)에서 관리합니다.
+`hyper-waterfall` CLI는 npm을 통해 배포되며, version을 고정한 `npx` 명령으로 lifecycle 판단을 실행할 수 있습니다. `v0.4.0` 릴리즈와 게시 후 검증 절차는 [`docs/releases/v0.4.0.md`](docs/releases/v0.4.0.md)에서 관리합니다.
 
 ```bash
-npx hyper-waterfall@0.3.0 init --repo . --dry-run
-npx hyper-waterfall@0.3.0 update --repo . --from v0.2.0 --to v0.3.0 --dry-run
-npx hyper-waterfall@0.3.0 doctor --repo .
+npx hyper-waterfall@0.4.0 init --repo . --dry-run
+npx hyper-waterfall@0.4.0 update --repo . --from v0.3.0 --to v0.4.0 --dry-run
+npx hyper-waterfall@0.4.0 doctor --repo .
+npx hyper-waterfall@0.4.0 evaluate --list
 ```
+
+[승인 규칙 검사](docs/agent-checks.md)에서 E01~E10 관찰 기록 평가, 규칙 진단, 선택적 Git pre-push 훅을 확인하세요. 훅은 자동으로 설치되지 않습니다.
 
 macOS에서는 Homebrew public tap으로 CLI를 설치할 수 있습니다.
 
